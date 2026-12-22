@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoBog‘ — Shaxsiy Eko-Platforma</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Bog‘ yaratish modali -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal-card">
+      <div class="modal-badge">🌱 1-qadam</div>
+      <h2>O‘z EcoBog‘ingizni yarating</h2>
+      <p class="modal-desc">Bog‘ingizga nom bering va ilk ko‘chatni eking.</p>
+      <form id="setupForm" class="setup-form">
+        <label for="gardenNameInput">Bog‘ nomi</label>
+        <input type="text" id="gardenNameInput" placeholder="Masalan: Toshkent Vohasi" maxlength="32" required />
+        <label>Boshlang‘ich ko‘chat</label>
+        <div class="starter-grid" id="starterGrid">
+          <button type="button" class="starter-option active" data-starter="tree" data-icon="🌳" data-label="Eman daraxti"><span>🌳</span><strong>Eman</strong></button>
+          <button type="button" class="starter-option" data-starter="flower" data-icon="🌷" data-label="Lola gulzori"><span>🌷</span><strong>Lola</strong></button>
+          <button type="button" class="starter-option" data-starter="apple" data-icon="🍎" data-label="Olma bog‘i"><span>🍎</span><strong>Olma</strong></button>
+          <button type="button" class="starter-option" data-starter="sakura" data-icon="🌸" data-label="Sakura"><span>🌸</span><strong>Sakura</strong></button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Bog‘ni ekish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ulashish / JSON / Sertifikat modali -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-badge">🔗 Ulashish &amp; Eksport</div>
+          <h2>Bog‘ni ulashish va import</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="closeShareBtn">✕</button>
+      </div>
+      <div class="share-block">
+        <label for="shareUrlInput">Tezkor havola (#garden=...)</label>
+        <div class="url-row">
+          <input type="text" id="shareUrlInput" readonly />
+          <button type="button" class="btn btn-primary btn-sm" id="copyUrlBtn">Nusxa</button>
+        </div>
+        <label for="exportCodeArea">JSON / ECOBOG kodi</label>
+        <textarea id="exportCodeArea" rows="3" readonly></textarea>
+        <div class="share-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="copyCodeBtn">Kodni nusxalash</button>
+          <button type="button" class="btn btn-outline btn-sm" id="downloadJsonBtn">.JSON</button>
+          <button type="button" class="btn btn-primary btn-sm" id="downloadCertBtn">🏅 PNG Sertifikat</button>
+        </div>
+      </div>
+      <hr class="divider" />
+      <div class="share-block">
+        <label for="importCodeArea">Do‘st kodini joylash</label>
+        <textarea id="importCodeArea" rows="3" placeholder="ECOBOG:... yoki JSON"></textarea>
+        <div class="share-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="importToLeaderboardBtn">Reytingga qo‘shish</button>
+          <button type="button" class="btn btn-outline btn-sm" id="restoreGardenBtn">Bog‘ni tiklash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" id="brandIcon">🌳</div>
+        <div>
+          <h1 id="gardenTitle">EcoBog‘</h1>
+          <p class="subtitle" id="gardenSubtitle">Shaxsiy eko-bog‘</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="streak-pill" id="streakPill">🔥 1 kun</span>
+        <button type="button" class="btn btn-primary btn-sm" id="openShareBtn">Ulashish</button>
+        <button type="button" class="btn btn-outline btn-sm" id="editGardenBtn">Sozlash</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="garden">🌱 Bog‘ &amp; Vazifalar</button>
+      <button type="button" class="tab-btn" data-tab="arena">🏆 Reyting &amp; Duel</button>
+      <button type="button" class="tab-btn" data-tab="journal">📓 Kundalik &amp; Xarita</button>
+    </nav>
+
+    <!-- TAB 1: Bog‘ & Vazifalar -->
+    <section class="tab-panel active" id="tab-garden">
+      <div class="card garden-scene">
+        <div class="garden-top">
+          <div>
+            <span class="level-pill">Bosqich <strong id="levelNum">1</strong> · <span id="rankName">Maysa</span></span>
+            <span class="season-pill" id="weatherPill">☀️ Quyoshli</span>
+            <p class="xp-text"><span id="currentXp">0</span> / <span id="nextLevelXp">120</span> XP</p>
+          </div>
+          <div class="weather-controls">
+            <button type="button" class="chip active" data-weather="sunny">☀️ Quyosh</button>
+            <button type="button" class="chip" data-weather="cloudy">⛅ Bulut</button>
+            <button type="button" class="chip" data-weather="rain">🌧️ Yomg‘ir</button>
+            <button type="button" class="chip" data-weather="night">🌙 Tun</button>
+            <button type="button" class="btn btn-outline btn-sm" id="waterBtn">💧 Sug‘orish (+10)</button>
+          </div>
+        </div>
+        <div class="garden-canvas weather-sunny" id="gardenCanvas">
+          <div class="garden-sky" id="gardenSky">☀️</div>
+          <div class="rain-layer"></div>
+          <div class="stars-layer">✦ ✧ ✦ ✧ ✦</div>
+          <div class="garden-plants" id="gardenPlants"></div>
+          <div class="garden-ground"></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-icon co2">☁️</div>
+          <div class="stat-value"><span id="statCo2">0.0</span> kg</div>
+          <div class="stat-label">CO₂ tejaldi</div>
+          <div class="stat-hint" id="hintCo2">≈ 0 km yurish</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon water">💧</div>
+          <div class="stat-value"><span id="statWater">0</span> L</div>
+          <div class="stat-label">Suv saqlandi</div>
+          <div class="stat-hint" id="hintWater">0 ta dushga teng</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon plastic">♻️</div>
+          <div class="stat-value"><span id="statPlastic">0</span> dona</div>
+          <div class="stat-label">Plastik kamaydi</div>
+          <div class="stat-hint" id="hintPlastic">Bog‘ingiz tozalanmoqda</div>
+        </div>
+      </div>
+
+      <div class="card challenge-card" id="challengeCard">
+        <div class="challenge-top">
+          <span class="challenge-badge">⚡ Kunlik topshiriq · x2 XP</span>
+          <span class="challenge-reward" id="challengeReward">+60 XP &amp; 🌸</span>
+        </div>
+        <h2 id="challengeTitle">Bir martalik stakandan voz keching</h2>
+        <p id="challengeDesc">Kofe yoki choy uchun o‘z termosingizni ishlating.</p>
+        <button type="button" class="btn btn-light" id="challengeBtn">Bajardim</button>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="challenge-top">
+          <span class="quiz-badge">🧠 Eko-viktorina</span>
+          <span class="quiz-status" id="quizStatus">+25 XP</span>
+        </div>
+        <h3 id="quizQuestion">Savol yuklanmoqda...</h3>
+        <div class="quiz-options" id="quizOptions"></div>
+      </div>
+
+      <div class="section-header compact">
+        <div>
+          <h2>Bog‘ni o‘stiruvchi vazifalar</h2>
+          <p class="section-sub">Har bir vazifa bog‘ingizga o‘z o‘simligini qo‘shadi</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="resetDayBtn">Yangi kun</button>
+      </div>
+      <div class="habits-list" id="habitsList"></div>
+
+      <div class="card add-habit-card">
+        <h3>O‘zingizning eko-vazifangizni qo‘shing</h3>
+        <form id="addHabitForm" class="add-form">
+          <input type="text" id="habitNameInput" placeholder="Masalan: Batareykalarni topshirdim" required maxlength="70" />
+          <div class="form-row">
+            <select id="habitCategoryInput">
+              <option value="co2">🌍 Kamroq CO₂ (+0.6 kg)</option>
+              <option value="water">💧 Suv tejamkorligi (+25 L)</option>
+              <option value="plastic">♻️ Kamroq plastik (+2 dona)</option>
+            </select>
+            <select id="habitPlantInput">
+              <option value="🌷">Gul: 🌷</option>
+              <option value="🌻">Kungaboqar: 🌻</option>
+              <option value="🌳">Daraxt: 🌳</option>
+              <option value="🦋">Kapalak: 🦋</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ Qo‘shish</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: Reyting & Duel -->
+    <section class="tab-panel" id="tab-arena">
+      <div class="card community-card">
+        <div class="community-head">
+          <div>
+            <h3>🌍 Jamoaviy maqsad: Fakultet / Mahalla bog‘i</h3>
+            <p class="section-sub">Siz va do‘stlarning umumiy XP hisoboti</p>
+          </div>
+          <strong id="communityText">0 / 1000 XP</strong>
+        </div>
+        <div class="progress-bar community-bar"><div class="progress-fill" id="communityFill"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <h2>⚔️ 1-ga-1 Eko-duel (Maqsad: 200 XP)</h2>
+            <p class="section-sub" id="duelStatus">Raqibni tanlang va musobaqani boshlang</p>
+          </div>
+          <div class="duel-controls">
+            <select id="duelOpponentSelect"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="startDuelBtn">Duel boshlash</button>
+          </div>
+        </div>
+        <div class="duel-bars" id="duelBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <h2>🏆 Do‘stlar reytingi</h2>
+            <p class="section-sub">XP bo‘yicha jonli musobaqa</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="addFriendQuickBtn">+ Do‘st kodi</button>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+
+      <div class="card">
+        <h2>📊 So‘nggi 7 kunlik XP</h2>
+        <div class="bars-chart" id="weeklyChart"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Kundalik & Xarita -->
+    <section class="tab-panel" id="tab-journal">
+      <div class="card">
+        <h2>📓 Eko-kundalik va foto-dalil</h2>
+        <p class="section-sub">Bajarilgan ishga izoh yoki rasm biriktiring (+15 XP)</p>
+        <form id="diaryForm" class="diary-form">
+          <input type="text" id="diaryNoteInput" placeholder="Bugun nima qildingiz?" required />
+          <input type="file" id="diaryPhotoInput" accept="image/*" />
+          <button type="submit" class="btn btn-primary btn-sm">Saqlash</button>
+        </form>
+        <div class="diary-list" id="diaryList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <h2>♻️ Qayta ishlash nuqtalari (Toshkent)</h2>
+            <p class="section-sub">Tur bo‘yicha filtrlang</p>
+          </div>
+          <select id="recycleFilter">
+            <option value="all">Barchasi</option>
+            <option value="battery">🔋 Batareya</option>
+            <option value="plastic">🧴 Plastik</option>
+            <option value="glass">🍾 Shisha</option>
+          </select>
+        </div>
+        <div class="recycle-list" id="recycleList"></div>
+      </div>
+    </section>
+  </div>
+
+  <canvas id="certCanvas" width="1080" height="680" hidden></canvas>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
